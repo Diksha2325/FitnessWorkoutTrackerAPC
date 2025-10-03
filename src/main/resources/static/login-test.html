@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Test - Fitness Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 p-6">
+    <div class="max-w-2xl mx-auto">
+        <h1 class="text-3xl font-bold text-gray-800 mb-8">🔐 Login Test Tool</h1>
+        
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4">Test Login Endpoints</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Email</label>
+                    <input type="email" id="email" value="ndiksha382@gmail.com" 
+                           class="w-full p-3 border rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Password</label>
+                    <input type="password" id="password" value="2325@diksha" 
+                           class="w-full p-3 border rounded-lg">
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button onclick="testLogin('/api/auth/login')" 
+                            class="bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700">
+                        Test /api/auth/login
+                    </button>
+                    <button onclick="testLogin('/users/login')" 
+                            class="bg-green-600 text-white p-3 rounded-lg hover:bg-green-700">
+                        Test /users/login
+                    </button>
+                </div>
+                
+                <button onclick="testServerConnection()" 
+                        class="w-full bg-purple-600 text-white p-3 rounded-lg hover:bg-purple-700">
+                    Test Server Connection
+                </button>
+            </div>
+        </div>
+        
+        <div class="bg-gray-900 text-green-400 rounded-lg p-6">
+            <h3 class="text-lg font-semibold mb-4">📋 Test Results</h3>
+            <div id="results" class="font-mono text-sm space-y-1 max-h-96 overflow-y-auto"></div>
+        </div>
+        
+        <div class="mt-6 text-center">
+            <a href="login.html" class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 inline-block">
+                🔙 Back to Login Page
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const resultsDiv = document.getElementById('results');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'text-red-400' : type === 'success' ? 'text-green-400' : 'text-blue-400';
+            resultsDiv.innerHTML += `<div class="${color}">[${timestamp}] ${message}</div>`;
+            resultsDiv.scrollTop = resultsDiv.scrollHeight;
+        }
+
+        async function testLogin(endpoint) {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            log(`🧪 Testing login at: ${endpoint}`);
+            log(`📧 Email: ${email}`);
+            log(`🔑 Password: ${password.replace(/./g, '*')}`);
+            
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                log(`📥 Response status: ${response.status} ${response.statusText}`);
+                
+                const data = await response.json();
+                log(`📄 Response data: ${JSON.stringify(data, null, 2)}`, response.ok ? 'success' : 'error');
+                
+                if (response.ok && data.success) {
+                    log(`✅ Login successful! User ID: ${data.user.id}`, 'success');
+                    
+                    // Test storing session data
+                    localStorage.setItem('userId', data.user.id);
+                    localStorage.setItem('userEmail', data.user.email);
+                    localStorage.setItem('userName', data.user.name);
+                    log(`💾 Session data stored in localStorage`, 'success');
+                } else {
+                    log(`❌ Login failed: ${data.message || 'Unknown error'}`, 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ Request failed: ${error.message}`, 'error');
+            }
+            
+            log('─'.repeat(50));
+        }
+
+        async function testServerConnection() {
+            log('🔗 Testing server connection...');
+            
+            try {
+                const response = await fetch('/api/activities');
+                log(`📥 Server response: ${response.status} ${response.statusText}`, response.ok ? 'success' : 'error');
+                
+                if (response.ok) {
+                    log('✅ Server is running and responding', 'success');
+                } else {
+                    log('❌ Server responded with error', 'error');
+                }
+            } catch (error) {
+                log(`❌ Cannot connect to server: ${error.message}`, 'error');
+            }
+            
+            log('─'.repeat(50));
+        }
+
+        // Auto-test on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🚀 Login Test Tool loaded');
+            log('📍 Current URL: ' + window.location.href);
+            testServerConnection();
+        });
+    </script>
+</body>
+</html>

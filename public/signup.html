@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Fitness Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-primary to-secondary min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-full mb-4">
+                <i class="fas fa-dumbbell text-white text-2xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Join Fitness Tracker</h1>
+            <p class="text-gray-600">Create your account to start your fitness journey</p>
+        </div>
+
+        <!-- Signup Form -->
+        <form id="signupForm" class="space-y-6">
+            <!-- Personal Information -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Name -->
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-user mr-2"></i>Full Name
+                    </label>
+                    <input 
+                        type="text" 
+                        id="name" 
+                        name="name"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                        placeholder="Enter your full name"
+                        required
+                    >
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-envelope mr-2"></i>Email Address
+                    </label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-lock mr-2"></i>Password
+                    </label>
+                    <div class="relative">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200 pr-12"
+                            placeholder="Create a password"
+                            required
+                            minlength="6"
+                        >
+                        <button 
+                            type="button" 
+                            id="togglePassword"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                        >
+                            <i class="fas fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-lock mr-2"></i>Confirm Password
+                    </label>
+                    <input 
+                        type="password" 
+                        id="confirmPassword" 
+                        name="confirmPassword"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                        placeholder="Confirm your password"
+                        required
+                    >
+                </div>
+            </div>
+
+            <!-- Physical Information -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label for="age" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-calendar mr-2"></i>Age
+                    </label>
+                    <input 
+                        type="number" 
+                        id="age" 
+                        name="age"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                        placeholder="Your age"
+                        min="13"
+                        max="120"
+                    >
+                </div>
+
+                <div>
+                    <label for="weight" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-weight mr-2"></i>Weight (kg)
+                    </label>
+                    <input 
+                        type="number" 
+                        id="weight" 
+                        name="weight"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                        placeholder="Your weight"
+                        min="20"
+                        max="300"
+                        step="0.1"
+                    >
+                </div>
+
+                <div>
+                    <label for="height" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-ruler-vertical mr-2"></i>Height (cm)
+                    </label>
+                    <input 
+                        type="number" 
+                        id="height" 
+                        name="height"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                        placeholder="Your height"
+                        min="100"
+                        max="250"
+                    >
+                </div>
+            </div>
+
+            <!-- Terms and Conditions -->
+            <div class="flex items-center">
+                <input 
+                    id="terms" 
+                    name="terms" 
+                    type="checkbox" 
+                    class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
+                    required
+                >
+                <label for="terms" class="ml-2 block text-sm text-gray-700">
+                    I agree to the 
+                    <a href="#" class="text-primary hover:text-secondary">Terms of Service</a> 
+                    and 
+                    <a href="#" class="text-primary hover:text-secondary">Privacy Policy</a>
+                </label>
+            </div>
+
+            <!-- Signup Button -->
+            <button 
+                type="submit" 
+                class="w-full bg-primary hover:bg-secondary text-white font-semibold py-3 px-4 rounded-lg transition duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            >
+                <i class="fas fa-user-plus mr-2"></i>Create Account
+            </button>
+        </form>
+
+        <!-- Error/Success Message -->
+        <div id="message" class="mt-4 p-3 rounded-lg hidden">
+            <p id="messageText" class="text-sm font-medium"></p>
+        </div>
+
+        <!-- Divider -->
+        <div class="mt-8 pt-6 border-t border-gray-200">
+            <p class="text-center text-gray-600">
+                Already have an account? 
+                <a href="login.html" class="text-primary hover:text-secondary font-semibold transition duration-200">
+                    Sign in here
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const password = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+            
+            if (password.type === 'password') {
+                password.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                password.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        });
+
+        // Password confirmation validation
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = this.value;
+            
+            if (password !== confirmPassword) {
+                this.setCustomValidity('Passwords do not match');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('signupForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const messageDiv = document.getElementById('message');
+            const messageText = document.getElementById('messageText');
+            
+            // Validate password confirmation
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirmPassword');
+            
+            if (password !== confirmPassword) {
+                messageDiv.className = 'mt-4 p-3 rounded-lg bg-red-100 border border-red-400';
+                messageText.className = 'text-sm font-medium text-red-700';
+                messageText.textContent = 'Passwords do not match';
+                messageDiv.classList.remove('hidden');
+                return;
+            }
+            
+            const userData = {
+                username: formData.get('name').toLowerCase().replace(/\s+/g, ''),
+                name: formData.get('name'),
+                email: formData.get('email'),
+                password: password,
+                age: parseInt(formData.get('age')) || null,
+                weight: parseFloat(formData.get('weight')) || null,
+                height: parseFloat(formData.get('height')) || null
+            };
+            
+            try {
+                // First try the Java backend endpoint
+                let response;
+                let data;
+                
+                try {
+                    response = await fetch('/api/auth/register', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(userData),
+                        credentials: 'include'
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    
+                    data = await response.json();
+                } catch (backendError) {
+                    console.log('Backend registration failed, trying fallback:', backendError);
+                    
+                    // Fallback to original endpoint
+                    response = await fetch('/users/register', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(userData)
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error('Registration service unavailable');
+                    }
+                    
+                    data = await response.json();
+                }
+                
+                if (data.success) {
+                    // Store user data if auto-login is enabled
+                    if (data.user) {
+                        localStorage.setItem('userId', data.user.id);
+                        localStorage.setItem('username', data.user.name || data.user.username);
+                        localStorage.setItem('email', data.user.email);
+                    }
+                    
+                    // Show success message
+                    messageDiv.className = 'mt-4 p-3 rounded-lg bg-green-100 border border-green-400';
+                    messageText.className = 'text-sm font-medium text-green-700';
+                    messageText.textContent = 'Account created successfully! ' + (data.user ? 'Redirecting to dashboard...' : 'Redirecting to login...');
+                    messageDiv.classList.remove('hidden');
+                    
+                    // Redirect after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = data.user ? 'dashboard.html' : 'login.html';
+                    }, 2000);
+                } else {
+                    throw new Error(data.message || data.error || 'Registration failed');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                // Show error message
+                messageDiv.className = 'mt-4 p-3 rounded-lg bg-red-100 border border-red-400';
+                messageText.className = 'text-sm font-medium text-red-700';
+                messageText.textContent = error.message || 'Registration failed. Please try again.';
+                messageDiv.classList.remove('hidden');
+            }
+        });
+
+        // Check if user is already logged in
+        if (localStorage.getItem('userId')) {
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>

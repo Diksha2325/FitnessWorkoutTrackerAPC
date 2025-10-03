@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Fitness Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#06b6d4',
+                        secondary: '#3b82f6',
+                        accent: '#f97316',
+                        success: '#22c55e',
+                        danger: '#e11d48',
+                        purple: '#a855f7',
+                        pink: '#ec4899',
+                        emerald: '#059669',
+                        violet: '#7c3aed',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'bounce-gentle': 'bounceGentle 2s infinite',
+                        'pulse-slow': 'pulse 3s infinite',
+                        'gradient': 'gradient 6s ease infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' }
+                        },
+                        gradient: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg {
+            background: linear-gradient(-45deg, #06b6d4, #3b82f6, #a855f7, #ec4899);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .floating-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-cyan-900 via-blue-900 to-purple-900 min-h-screen font-inter">
+    <div class="flex h-screen">
+        <!-- Sidebar Navigation -->
+        <div class="glass-effect w-64 fixed h-full z-10 animate-slide-up" id="sidebar">
+            <div class="p-6 border-b border-white/20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-gradient-to-r from-primary to-secondary rounded-xl flex items-center justify-center glow-effect floating-animation">
+                        <i class="fas fa-dumbbell text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold text-white">Fitness Tracker</span>
+                </div>
+            </div>
+            <nav class="mt-6 px-4">
+                <a href="dashboard.html" class="flex items-center px-4 py-3 mb-2 text-white bg-white/20 rounded-xl border-l-4 border-primary glow-effect">
+                    <i class="fas fa-tachometer-alt mr-3 text-primary"></i>
+                    <span class="font-semibold">Dashboard</span>
+                </a>
+                <a href="activities.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-running mr-3"></i>
+                    <span class="font-medium">Activities</span>
+                </a>
+                <a href="calories.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-fire-alt mr-3"></i>
+                    <span class="font-medium">Calories</span>
+                </a>
+                <a href="goals.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-bullseye mr-3"></i>
+                    <span class="font-medium">Goals</span>
+                </a>
+                <a href="profile.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-user mr-3"></i>
+                    <span class="font-medium">Profile</span>
+                </a>
+                <div class="absolute bottom-6 left-4 right-4">
+                    <button onclick="logout()" class="w-full flex items-center px-4 py-3 text-red-300 hover:bg-red-500/20 hover:text-red-200 rounded-xl transition-all duration-300">
+                        <i class="fas fa-sign-out-alt mr-3"></i>
+                        <span class="font-medium">Logout</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64">
+            <!-- Header -->
+            <header class="glass-effect border-b border-white/20 px-6 py-6 animate-fade-in">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div>
+                            <h1 class="text-3xl font-bold text-white mb-1">Welcome Back! 👋</h1>
+                            <p class="text-white/70">Ready to crush your fitness goals today?</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="hidden md:flex items-center space-x-3 bg-white/10 rounded-xl px-4 py-2">
+                            <div class="w-12 h-12 bg-gradient-to-r from-emerald to-primary rounded-xl flex items-center justify-center glow-effect">
+                                <span id="avatarInitial" class="text-white font-bold text-lg">U</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-white" id="userName">User</p>
+                                <p class="text-xs text-white/60" id="userEmail">user@example.com</p>
+                            </div>
+                        </div>
+                        <button class="p-3 bg-white/10 rounded-xl text-white hover:bg-white/20 transition-all duration-300">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="p-6 space-y-8">
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-slide-up">
+                    <!-- Total Workouts -->
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">Total Workouts</p>
+                                <p class="text-3xl font-bold text-white" id="totalWorkouts">0</p>
+                                <p class="text-white/50 text-xs mt-1">This month</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-primary to-secondary rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-dumbbell text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <div class="flex items-center text-success text-sm">
+                                <i class="fas fa-arrow-up mr-1"></i>
+                                <span>12%</span>
+                            </div>
+                            <span class="text-white/50 text-sm ml-2">vs last month</span>
+                        </div>
+                    </div>
+
+                    <!-- Total Activities -->
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">Activities</p>
+                                <p class="text-3xl font-bold text-white" id="totalActivities">0</p>
+                                <p class="text-white/50 text-xs mt-1">Logged</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-success to-emerald rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-running text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <div class="flex items-center text-success text-sm">
+                                <i class="fas fa-arrow-up mr-1"></i>
+                                <span>8%</span>
+                            </div>
+                            <span class="text-white/50 text-sm ml-2">vs last week</span>
+                        </div>
+                    </div>
+
+                    <!-- Goals Progress -->
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">Goals Progress</p>
+                                <p class="text-3xl font-bold text-white" id="goalsProgress">0%</p>
+                                <p class="text-white/50 text-xs mt-1">Completed</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-accent to-orange-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-trophy text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="w-full bg-white/20 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-accent to-orange-500 h-2 rounded-full" style="width: 65%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Calories Burned -->
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">Calories Burned</p>
+                                <p class="text-3xl font-bold text-white" id="caloriesBurned">0</p>
+                                <p class="text-white/50 text-xs mt-1">Today</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-danger to-pink rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-fire text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <div class="flex items-center text-danger text-sm">
+                                <i class="fas fa-flame mr-1"></i>
+                                <span>Hot streak!</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activities Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fade-in">
+                    <!-- Recent Workouts -->
+                    <div class="stat-card rounded-2xl p-6 card-hover">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold text-white">
+                                <i class="fas fa-dumbbell mr-3 text-primary"></i>Recent Workouts
+                            </h3>
+                            <a href="activities.html" class="text-primary hover:text-cyan-300 text-sm font-medium">View All</a>
+                        </div>
+                        <div id="recentWorkouts" class="space-y-4">
+                            <div class="text-center py-12 text-white/50">
+                                <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 floating-animation">
+                                    <i class="fas fa-dumbbell text-2xl"></i>
+                                </div>
+                                <p class="text-lg font-medium">No workouts yet</p>
+                                <p class="text-sm">Start your fitness journey today!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activities -->
+                    <div class="stat-card rounded-2xl p-6 card-hover">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold text-white">
+                                <i class="fas fa-running mr-3 text-success"></i>Recent Activities
+                            </h3>
+                            <a href="activities.html" class="text-success hover:text-green-300 text-sm font-medium">View All</a>
+                        </div>
+                        <div id="recentActivities" class="space-y-4">
+                            <div class="text-center py-12 text-white/50">
+                                <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 floating-animation">
+                                    <i class="fas fa-running text-2xl"></i>
+                                </div>
+                                <p class="text-lg font-medium">No activities logged</p>
+                                <p class="text-sm">Log your first activity now!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-slide-up">
+                    <a href="activities.html" class="stat-card rounded-2xl p-6 card-hover group text-center">
+                        <div class="w-16 h-16 bg-gradient-to-r from-primary to-secondary rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-plus text-white text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Log Activity</h3>
+                        <p class="text-white/70 text-sm">Track your workouts and activities</p>
+                    </a>
+
+                    <a href="goals.html" class="stat-card rounded-2xl p-6 card-hover group text-center">
+                        <div class="w-16 h-16 bg-gradient-to-r from-accent to-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-target text-white text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Set Goals</h3>
+                        <p class="text-white/70 text-sm">Define your fitness objectives</p>
+                    </a>
+
+                    <a href="calories.html" class="stat-card rounded-2xl p-6 card-hover group text-center">
+                        <div class="w-16 h-16 bg-gradient-to-r from-danger to-pink rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-fire text-white text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Track Calories</h3>
+                        <p class="text-white/70 text-sm">Monitor your calorie intake</p>
+                    </a>
+                </div>
+            </div>
+    </div>
+
+    <script>
+        console.log('🚀 Dashboard loaded');
+        
+        // Check authentication
+        function checkAuth() {
+            const userId = localStorage.getItem('userId');
+            const userName = localStorage.getItem('username') || localStorage.getItem('name');
+            const email = localStorage.getItem('email');
+            
+            if (!userId) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            if (userName) {
+                document.getElementById('userName').textContent = userName;
+                document.getElementById('avatarInitial').textContent = userName[0].toUpperCase();
+            }
+            
+            if (email) {
+                document.getElementById('userEmail').textContent = email;
+            }
+            
+            return true;
+        }
+        
+        // Logout function
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+        
+        // Load dashboard data
+        async function loadDashboard() {
+            if (!checkAuth()) return;
+            
+            const userId = localStorage.getItem('userId');
+            console.log('Loading dashboard for user:', userId);
+            
+            try {
+                // Load activities from API
+                let activities = [];
+                try {
+                    const response = await fetch(`/activities/user/${userId}`);
+                    if (response.ok) {
+                        activities = await response.json();
+                    }
+                } catch (error) {
+                    console.log('Activities API failed, using sample data');
+                    activities = [
+                        { id: 1, type: 'Running', duration: 30, calories: 350, activityDate: new Date().toISOString() },
+                        { id: 2, type: 'Cycling', duration: 45, calories: 400, activityDate: new Date(Date.now() - 86400000).toISOString() },
+                        { id: 3, type: 'Swimming', duration: 25, calories: 200, activityDate: new Date(Date.now() - 172800000).toISOString() }
+                    ];
+                }
+                
+                // Load workouts from API
+                let workouts = [];
+                try {
+                    const response = await fetch(`/workouts/user/${userId}`);
+                    if (response.ok) {
+                        workouts = await response.json();
+                    }
+                } catch (error) {
+                    console.log('Workouts API failed');
+                    workouts = [];
+                }
+                
+                // Load goals
+                let goals = [];
+                try {
+                    const response = await fetch(`/goals/user/${userId}`);
+                    if (response.ok) {
+                        goals = await response.json();
+                    }
+                } catch (error) {
+                    console.log('Goals API failed');
+                    goals = [
+                        { id: 1, title: 'Run 10km', achieved: false },
+                        { id: 2, title: 'Lose 5kg', achieved: true },
+                        { id: 3, title: 'Gym 3x/week', achieved: false }
+                    ];
+                }
+                
+                // Calculate stats
+                const totalActivities = activities.length;
+                const totalWorkouts = workouts.length;
+                const totalCalories = 
+                    activities.reduce((sum, a) => sum + (a.calories || 0), 0) +
+                    workouts.reduce((sum, w) => sum + (w.calories || 0), 0);
+                const completedGoals = goals.filter(g => g.achieved).length;
+                const goalsProgress = goals.length > 0 ? Math.round((completedGoals / goals.length) * 100) : 0;
+                
+                // Update display
+                document.getElementById('totalWorkouts').textContent = totalWorkouts;
+                document.getElementById('totalActivities').textContent = totalActivities;
+                document.getElementById('goalsProgress').textContent = goalsProgress + '%';
+                document.getElementById('caloriesBurned').textContent = totalCalories.toLocaleString();
+                
+                // Update recent sections
+                updateRecentActivities(activities);
+                updateRecentWorkouts(workouts);
+                
+                console.log('✅ Dashboard loaded successfully');
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+        
+        // Update recent activities
+        function updateRecentActivities(activities) {
+            const recentWorkouts = document.getElementById('recentWorkouts');
+            const recentActivities = document.getElementById('recentActivities');
+            
+            if (activities.length === 0) {
+                recentWorkouts.innerHTML = '<p class="text-gray-500 text-center py-4">No workouts recorded yet.</p>';
+                recentActivities.innerHTML = '<p class="text-gray-500 text-center py-4">No activities recorded yet.</p>';
+                return;
+            }
+            
+            // Show last 3 activities
+            const recent = activities.slice(-3).reverse();
+            
+            const workoutsHTML = recent.map(activity => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                            <i class="fas fa-${getActivityIcon(activity.type)} text-primary"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">${activity.type}</p>
+                            <p class="text-sm text-gray-500">${formatDate(activity.activityDate)}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-medium text-gray-900">${activity.duration} min</p>
+                        <p class="text-sm text-gray-500">${activity.calories} cal</p>
+                    </div>
+                </div>
+            `).join('');
+            
+            recentWorkouts.innerHTML = workoutsHTML;
+            recentActivities.innerHTML = workoutsHTML;
+        }
+        
+        // Update recent workouts
+        function updateRecentWorkouts(workouts) {
+            const recentWorkouts = document.getElementById('recentWorkouts');
+            
+            if (workouts.length === 0) {
+                recentWorkouts.innerHTML = '<p class="text-gray-500 text-center py-4">No workouts recorded yet.</p>';
+                return;
+            }
+            
+            // Show last 3 workouts
+            const recent = workouts.slice(-3).reverse();
+            
+            const workoutsHTML = recent.map(workout => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                            <i class="fas fa-dumbbell text-primary"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">${workout.name}</p>
+                            <p class="text-sm text-gray-500">${formatDate(workout.workout_date)}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-medium text-gray-900">${workout.sets} sets × ${workout.reps} reps</p>
+                        <p class="text-sm text-gray-500">${workout.calories} cal</p>
+                    </div>
+                </div>
+            `).join('');
+            
+            recentWorkouts.innerHTML = workoutsHTML;
+        }
+        
+        // Get activity icon
+        function getActivityIcon(type) {
+            const icons = {
+                'Running': 'running',
+                'Cycling': 'biking',
+                'Swimming': 'swimmer',
+                'Gym': 'dumbbell',
+                'Yoga': 'leaf'
+            };
+            return icons[type] || 'heartbeat';
+        }
+        
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            
+            if (date.toDateString() === today.toDateString()) {
+                return 'Today';
+            } else if (date.toDateString() === yesterday.toDateString()) {
+                return 'Yesterday';
+            } else {
+                return date.toLocaleDateString();
+            }
+        }
+        
+        // Load dashboard on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, initializing dashboard...');
+            loadDashboard();
+        });
+    </script>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

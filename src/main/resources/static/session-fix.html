@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Fix - Fitness Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 p-6">
+    <div class="max-w-2xl mx-auto">
+        <h1 class="text-3xl font-bold text-gray-800 mb-8">🔧 Session Fix Tool</h1>
+        
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4">Current Session Status</h2>
+            <div id="sessionStatus" class="space-y-2"></div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4">Quick Fixes</h2>
+            <div class="space-y-4">
+                <button onclick="clearAndRelogin()" class="w-full bg-red-600 text-white p-3 rounded-lg hover:bg-red-700">
+                    🗑️ Clear Session & Re-Login
+                </button>
+                <button onclick="setValidSession()" class="w-full bg-green-600 text-white p-3 rounded-lg hover:bg-green-700">
+                    ✅ Set Valid Session (User ID: 1)
+                </button>
+                <button onclick="testConnection()" class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700">
+                    🧪 Test Server Connection
+                </button>
+            </div>
+        </div>
+        
+        <div class="bg-gray-900 text-green-400 rounded-lg p-6">
+            <h3 class="text-lg font-semibold mb-4">📋 Debug Log</h3>
+            <div id="debugLog" class="font-mono text-sm space-y-1 max-h-64 overflow-y-auto"></div>
+        </div>
+        
+        <div class="mt-6 text-center">
+            <a href="activities.html" class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 inline-block">
+                🏃 Go to Activities Page
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('debugLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'text-red-400' : type === 'success' ? 'text-green-400' : 'text-blue-400';
+            logDiv.innerHTML += `<div class="${color}">[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function checkSession() {
+            const userId = localStorage.getItem('userId');
+            const userEmail = localStorage.getItem('userEmail');
+            const userName = localStorage.getItem('userName');
+            
+            const statusDiv = document.getElementById('sessionStatus');
+            
+            if (userId && userEmail) {
+                statusDiv.innerHTML = `
+                    <div class="text-green-600">✅ Session Active</div>
+                    <div><strong>User ID:</strong> ${userId}</div>
+                    <div><strong>Email:</strong> ${userEmail}</div>
+                    <div><strong>Name:</strong> ${userName || 'Not set'}</div>
+                `;
+                log(`✅ Valid session found: ID=${userId}, Email=${userEmail}`, 'success');
+            } else {
+                statusDiv.innerHTML = `
+                    <div class="text-red-600">❌ No Valid Session</div>
+                    <div class="text-sm text-gray-500">You need to log in</div>
+                `;
+                log('❌ No valid session found', 'error');
+            }
+        }
+
+        function clearAndRelogin() {
+            log('🗑️ Clearing session data...');
+            localStorage.clear();
+            log('✅ Session cleared, redirecting to login...', 'success');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1000);
+        }
+
+        function setValidSession() {
+            log('🔧 Setting valid session data...');
+            localStorage.setItem('userId', '1');
+            localStorage.setItem('userEmail', 'ndiksha382@gmail.com');
+            localStorage.setItem('userName', 'Diksha');
+            localStorage.setItem('loginTime', new Date().toISOString());
+            
+            log('✅ Valid session set with User ID: 1', 'success');
+            checkSession();
+        }
+
+        async function testConnection() {
+            log('🧪 Testing server connection...');
+            
+            try {
+                const response = await fetch('/api/activities');
+                if (response.ok) {
+                    log('✅ Server connection successful', 'success');
+                    
+                    // Test with user data
+                    const userId = localStorage.getItem('userId');
+                    if (userId) {
+                        const userResponse = await fetch(`/activities/user/${userId}`);
+                        if (userResponse.ok) {
+                            const activities = await userResponse.json();
+                            log(`✅ User data accessible: ${activities.length} activities found`, 'success');
+                        } else {
+                            log(`❌ User data not accessible: ${userResponse.status}`, 'error');
+                        }
+                    }
+                } else {
+                    log(`❌ Server connection failed: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Connection error: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-check session on load
+        document.addEventListener('DOMContentLoaded', checkSession);
+    </script>
+</body>
+</html>

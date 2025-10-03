@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activities - Fitness Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#06b6d4',
+                        secondary: '#3b82f6',
+                        accent: '#f97316',
+                        success: '#22c55e',
+                        danger: '#e11d48',
+                        purple: '#a855f7',
+                        pink: '#ec4899',
+                        emerald: '#059669',
+                        violet: '#7c3aed',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'bounce-gentle': 'bounceGentle 2s infinite',
+                        'pulse-slow': 'pulse 3s infinite',
+                        'gradient': 'gradient 6s ease infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' }
+                        },
+                        gradient: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .floating-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-cyan-900 via-blue-900 to-purple-900 min-h-screen font-inter">
+    <div class="flex h-screen">
+        <!-- Sidebar Navigation -->
+        <div class="glass-effect w-64 fixed h-full z-10 animate-slide-up" id="sidebar">
+            <div class="p-6 border-b border-white/20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-gradient-to-r from-primary to-secondary rounded-xl flex items-center justify-center glow-effect floating-animation">
+                        <i class="fas fa-dumbbell text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold text-white">Fitness Tracker</span>
+                </div>
+            </div>
+            <nav class="mt-6 px-4">
+                <a href="dashboard.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-tachometer-alt mr-3"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="activities.html" class="flex items-center px-4 py-3 mb-2 text-white bg-white/20 rounded-xl border-l-4 border-success glow-effect">
+                    <i class="fas fa-running mr-3 text-success"></i>
+                    <span class="font-semibold">Activities</span>
+                </a>
+                <a href="calories.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-fire-alt mr-3"></i>
+                    <span class="font-medium">Calories</span>
+                </a>
+                <a href="goals.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-bullseye mr-3"></i>
+                    <span class="font-medium">Goals</span>
+                </a>
+                <a href="profile.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-user mr-3"></i>
+                    <span class="font-medium">Profile</span>
+                </a>
+                <div class="absolute bottom-6 left-4 right-4">
+                    <button id="logoutBtn" class="w-full flex items-center px-4 py-3 text-red-300 hover:bg-red-500/20 hover:text-red-200 rounded-xl transition-all duration-300">
+                        <i class="fas fa-sign-out-alt mr-3"></i>
+                        <span class="font-medium">Logout</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64">
+            <!-- Header -->
+            <header class="glass-effect border-b border-white/20 px-6 py-6 animate-fade-in">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div>
+                            <h1 class="text-3xl font-bold text-white mb-1">Activities & Workouts 🏃‍♂️</h1>
+                            <p class="text-white/70">Track your fitness journey and progress</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="hidden md:flex items-center space-x-3 bg-white/10 rounded-xl px-4 py-2">
+                            <div class="w-12 h-12 bg-gradient-to-r from-emerald to-primary rounded-xl flex items-center justify-center glow-effect">
+                                <span id="avatarInitial" class="text-white font-bold text-lg">U</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-white" id="userName">User</p>
+                                <p class="text-xs text-white/60" id="userEmail">user@example.com</p>
+                            </div>
+                        </div>
+                        <button class="p-3 bg-white/10 rounded-xl text-white hover:bg-white/20 transition-all duration-300">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="p-6 space-y-8">
+                <!-- Activity Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-slide-up">
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">Total Activities</p>
+                                <p class="text-3xl font-bold text-white" id="totalActivities">0</p>
+                                <p class="text-white/50 text-xs mt-1">workouts & activities</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-primary to-secondary rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-chart-line text-white text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">Total Sets</p>
+                                <p class="text-3xl font-bold text-white" id="totalSets">0</p>
+                                <p class="text-white/50 text-xs mt-1">sets completed</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-success to-emerald rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-layer-group text-white text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">Calories Burned</p>
+                                <p class="text-3xl font-bold text-white" id="totalCalories">0</p>
+                                <p class="text-white/50 text-xs mt-1">total burned</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-danger to-pink rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-fire-alt text-white text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">This Week</p>
+                                <p class="text-3xl font-bold text-white" id="weeklyActivities">0</p>
+                                <p class="text-white/50 text-xs mt-1">activities logged</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-purple to-violet rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-calendar-week text-white text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Type Tabs -->
+                <div class="mb-8 animate-fade-in">
+                    <div class="flex space-x-2 bg-white/10 p-2 rounded-2xl backdrop-blur-sm">
+                        <button id="activitiesTab" class="flex-1 py-3 px-6 text-sm font-semibold rounded-xl transition-all duration-300 bg-white/20 text-white border border-white/30 glow-effect">
+                            <i class="fas fa-running mr-2 text-success"></i>Activities
+                        </button>
+                        <button id="workoutsTab" class="flex-1 py-3 px-6 text-sm font-medium rounded-xl transition-all duration-300 text-white/70 hover:text-white hover:bg-white/10">
+                            <i class="fas fa-dumbbell mr-2"></i>Workouts
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Activity Form -->
+                <div class="stat-card rounded-2xl p-8 mb-8 animate-slide-up">
+                    <h2 class="text-2xl font-bold text-white mb-6">
+                        <i class="fas fa-plus-circle mr-3 text-success"></i>Log New Activity
+                    </h2>
+                    
+                    <form id="activityForm" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-white/80 mb-3">Activity Type</label>
+                                <select 
+                                    id="activityType" 
+                                    class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:ring-2 focus:ring-primary focus:border-primary transition duration-200 backdrop-blur-sm"
+                                    required
+                                >
+                                    <option value="" class="text-gray-900">Select activity</option>
+                                    <option value="running" class="text-gray-900">Running</option>
+                                    <option value="walking" class="text-gray-900">Walking</option>
+                                    <option value="cycling" class="text-gray-900">Cycling</option>
+                                    <option value="swimming" class="text-gray-900">Swimming</option>
+                                    <option value="yoga" class="text-gray-900">Yoga</option>
+                                    <option value="weightlifting" class="text-gray-900">Weight Lifting</option>
+                                    <option value="other" class="text-gray-900">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-white/80 mb-3">Duration (minutes)</label>
+                                <input 
+                                    type="number" 
+                                    id="duration" 
+                                    min="1"
+                                    class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:ring-2 focus:ring-primary focus:border-primary transition duration-200 backdrop-blur-sm"
+                                    placeholder="How long?"
+                                    required
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-white/80 mb-3">Calories Burned</label>
+                                <input 
+                                    type="number" 
+                                    id="calories" 
+                                    min="0"
+                                    class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:ring-2 focus:ring-primary focus:border-primary transition duration-200 backdrop-blur-sm"
+                                    placeholder="Estimated calories"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Distance (optional)</label>
+                                <input 
+                                    type="number" 
+                                    id="distance" 
+                                    step="0.1"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    placeholder="Distance in km"
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                                <input 
+                                    type="date" 
+                                    id="activityDate"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <button 
+                            type="submit" 
+                            class="bg-primary hover:bg-secondary text-white font-semibold py-3 px-6 rounded-lg transition duration-200 transform hover:scale-105"
+                        >
+                            <i class="fas fa-plus-circle mr-2"></i>Log Activity
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Add Workout Form -->
+                <div id="workoutFormContainer" class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8 hidden">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-6">
+                        <i class="fas fa-plus-circle mr-2 text-primary"></i>Log New Workout
+                    </h2>
+                    
+                    <form id="workoutForm" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Workout Name</label>
+                                <input 
+                                    type="text" 
+                                    id="workoutName" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    placeholder="e.g., Morning Run, Chest Day"
+                                    required
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Workout Type</label>
+                                <select 
+                                    id="workoutType" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    required
+                                >
+                                    <option value="">Select type</option>
+                                    <option value="cardio">Cardio</option>
+                                    <option value="strength">Strength Training</option>
+                                    <option value="flexibility">Flexibility</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Sets</label>
+                                <input 
+                                    type="number" 
+                                    id="workoutSets" 
+                                    min="1"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    placeholder="Number of sets"
+                                    required
+                                >
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Reps per Set</label>
+                                <input 
+                                    type="number" 
+                                    id="workoutReps" 
+                                    min="1"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    placeholder="Reps per set"
+                                    required
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Weight (kg)</label>
+                                <input 
+                                    type="number" 
+                                    id="workoutWeight" 
+                                    min="0"
+                                    step="0.5"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    placeholder="Weight used"
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Calories Burned</label>
+                                <input 
+                                    type="number" 
+                                    id="workoutCalories" 
+                                    min="0"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    placeholder="Estimated calories"
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                                <input 
+                                    type="date" 
+                                    id="workoutDate"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Notes (optional)</label>
+                            <textarea 
+                                id="workoutNotes" 
+                                rows="3"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                placeholder="Any additional notes about your workout..."
+                            ></textarea>
+                        </div>
+
+                        <button 
+                            type="submit" 
+                            class="bg-primary hover:bg-secondary text-white font-semibold py-3 px-6 rounded-lg transition duration-200 transform hover:scale-105"
+                        >
+                            <i class="fas fa-plus-circle mr-2"></i>Log Workout
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Activities List -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-6">
+                        <i class="fas fa-list mr-2 text-primary"></i>Recent Activities
+                    </h2>
+                    
+                    <div id="activitiesList" class="space-y-4">
+                        <!-- Activities will be added here dynamically -->
+                    </div>
+                    
+                    <div id="noActivities" class="text-center py-12 hidden">
+                        <i class="fas fa-running text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-lg font-semibold text-gray-600 mb-2">No activities yet</h3>
+                        <p class="text-gray-500">Start logging your activities to track your progress</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Authentication check
+        document.addEventListener('DOMContentLoaded', function() {
+            const userId = localStorage.getItem('userId');
+            const username = localStorage.getItem('username');
+            const email = localStorage.getItem('email');
+            
+            if (!userId) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Update UI with user info
+            document.getElementById('userName').textContent = username || 'User';
+            document.getElementById('userEmail').textContent = email || 'user@example.com';
+            document.getElementById('avatarInitial').textContent = username ? username[0].toUpperCase() : 'U';
+            
+            // Set today's date as default
+            document.getElementById('activityDate').valueAsDate = new Date();
+            
+            loadActivities();
+            loadWorkouts();
+            updateStats();
+            
+            // Initialize tabs
+            initializeTabs();
+        });
+
+        // Tab functionality
+        function initializeTabs() {
+            const activitiesTab = document.getElementById('activitiesTab');
+            const workoutsTab = document.getElementById('workoutsTab');
+            const activityForm = document.getElementById('activityForm').parentElement;
+            const workoutFormContainer = document.getElementById('workoutFormContainer');
+            
+            // Set today's date for workout form
+            document.getElementById('workoutDate').valueAsDate = new Date();
+            
+            activitiesTab.addEventListener('click', () => {
+                // Switch to activities tab
+                activitiesTab.className = 'flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors bg-white text-primary shadow-sm';
+                workoutsTab.className = 'flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors text-gray-600 hover:text-gray-900';
+                
+                // Show/hide forms
+                activityForm.classList.remove('hidden');
+                workoutFormContainer.classList.add('hidden');
+            });
+            
+            workoutsTab.addEventListener('click', () => {
+                // Switch to workouts tab
+                workoutsTab.className = 'flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors bg-white text-primary shadow-sm';
+                activitiesTab.className = 'flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors text-gray-600 hover:text-gray-900';
+                
+                // Show/hide forms
+                activityForm.classList.add('hidden');
+                workoutFormContainer.classList.remove('hidden');
+            });
+        }
+
+        // Workout form submission
+        document.getElementById('workoutForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const userId = localStorage.getItem('userId');
+            const workoutData = {
+                userId: parseInt(userId),
+                name: document.getElementById('workoutName').value,
+                type: document.getElementById('workoutType').value,
+                sets: parseInt(document.getElementById('workoutSets').value),
+                reps: parseInt(document.getElementById('workoutReps').value),
+                weight: parseFloat(document.getElementById('workoutWeight').value) || 0,
+                calories: parseInt(document.getElementById('workoutCalories').value) || 0,
+                notes: document.getElementById('workoutNotes').value,
+                date: document.getElementById('workoutDate').value
+            };
+            
+            try {
+                const response = await fetch('/api/workouts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(workoutData)
+                });
+                
+                if (response.ok) {
+                    const newWorkout = await response.json();
+                    
+                    // Reset form
+                    document.getElementById('workoutForm').reset();
+                    document.getElementById('workoutDate').valueAsDate = new Date();
+                    
+                    // Update stats and reload activities to show the new workout
+                    updateStats();
+                    loadActivities();
+                    
+                    showMessage('Workout logged successfully!', 'success');
+                } else {
+                    throw new Error('Failed to log workout');
+                }
+            } catch (error) {
+                console.error('Error logging workout:', error);
+                showMessage('Failed to log workout. Please try again.', 'error');
+            }
+        });
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('userId');
+            localStorage.removeItem('username');
+            localStorage.removeItem('email');
+            window.location.href = 'login.html';
+        });
+
+        // Activity form submission
+        const activityForm = document.getElementById('activityForm');
+        const activitiesList = document.getElementById('activitiesList');
+        const noActivities = document.getElementById('noActivities');
+        
+        activityForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const userId = localStorage.getItem('userId');
+            console.log('🔍 User ID from localStorage:', userId);
+            
+            if (!userId) {
+                console.error('❌ No user ID found in localStorage');
+                showMessage('Please log in again to log activities.', 'error');
+                return;
+            }
+            
+            const activityData = {
+                userId: parseInt(userId),
+                type: document.getElementById('activityType').value,
+                duration: parseInt(document.getElementById('duration').value),
+                calories: parseInt(document.getElementById('calories').value) || 0,
+                distance: parseFloat(document.getElementById('distance').value) || null,
+                date: document.getElementById('activityDate').value
+            };
+            
+            console.log('📤 Sending activity data:', activityData);
+            
+            try {
+                const response = await fetch('/api/activities', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(activityData)
+                });
+                
+                console.log('📥 Response status:', response.status);
+                
+                if (response.ok) {
+                    const newActivity = await response.json();
+                    console.log('✅ Activity created:', newActivity);
+                    updateStats();
+                    loadActivities(); // Reload to show the new activity
+                    activityForm.reset();
+                    document.getElementById('activityDate').valueAsDate = new Date();
+                    
+                    // Show success message
+                    showMessage('Activity logged successfully!', 'success');
+                } else {
+                    const errorText = await response.text();
+                    console.error('❌ Server error:', response.status, errorText);
+                    throw new Error(`Server error: ${response.status} - ${errorText}`);
+                }
+            } catch (error) {
+                console.error('❌ Error logging activity:', error);
+                showMessage('Failed to log activity. Please try again.', 'error');
+            }
+        });
+        
+        async function loadActivities() {
+            try {
+                const userId = localStorage.getItem('userId');
+                
+                // Load activities from API
+                const activitiesResponse = await fetch(`/activities/user/${userId}`);
+                const userActivities = await activitiesResponse.json();
+                
+                // Load workouts from API
+                const workoutsResponse = await fetch(`/workouts/user/${userId}`);
+                const userWorkouts = await workoutsResponse.json();
+                
+                // Combine activities and workouts
+                const allItems = [
+                    ...userActivities.map(a => ({...a, type: 'activity'})),
+                    ...userWorkouts.map(w => ({...w, type: 'workout'}))
+                ];
+                
+                // Sort by date (most recent first)
+                allItems.sort((a, b) => {
+                    const dateA = new Date(a.date || a.createdAt);
+                    const dateB = new Date(b.date || b.createdAt);
+                    return dateB - dateA;
+                });
+                
+                if (allItems.length === 0) {
+                    noActivities.classList.remove('hidden');
+                    activitiesList.innerHTML = '';
+                } else {
+                    noActivities.classList.add('hidden');
+                    activitiesList.innerHTML = '';
+                    allItems.forEach(item => {
+                        addActivityToUI(item);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading activities:', error);
+            }
+        }
+        
+        function addActivityToUI(item) {
+            noActivities.classList.add('hidden');
+            
+            const activityItem = document.createElement('div');
+            activityItem.className = 'flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-shadow';
+            activityItem.dataset.id = item.id;
+            
+            const formattedDate = new Date(item.date || item.createdAt).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+            
+            const activityIcons = {
+                running: 'fa-running',
+                walking: 'fa-walking',
+                cycling: 'fa-biking',
+                swimming: 'fa-swimmer',
+                yoga: 'fa-leaf',
+                weightlifting: 'fa-dumbbell',
+                strength: 'fa-dumbbell',
+                cardio: 'fa-heartbeat',
+                'strength training': 'fa-dumbbell'
+            };
+            
+            // Determine if this is a workout or activity
+            const isWorkout = item.type === 'workout' || item.sets || item.reps;
+            const displayName = isWorkout ? (item.name || 'Workout') : item.type;
+            const displayType = isWorkout ? (item.type === 'workout' ? item.name : item.type) : item.type;
+            
+            const iconClass = activityIcons[displayType?.toLowerCase()] || (isWorkout ? 'fa-dumbbell' : 'fa-heartbeat');
+            
+            // Build metrics display based on item type
+            let metricsHTML = '';
+            if (isWorkout && item.sets && item.reps) {
+                // Workout with sets/reps
+                metricsHTML = `
+                    <div class="text-center">
+                        <div class="font-semibold text-gray-800">${item.sets}</div>
+                        <div class="text-xs text-gray-500">sets</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="font-semibold text-gray-800">${item.reps}</div>
+                        <div class="text-xs text-gray-500">reps</div>
+                    </div>
+                    ${item.weight ? `
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-800">${item.weight}kg</div>
+                            <div class="text-xs text-gray-500">weight</div>
+                        </div>
+                    ` : ''}
+                `;
+            } else if (item.duration) {
+                // Activity with duration
+                metricsHTML = `
+                    <div class="text-center">
+                        <div class="font-semibold text-gray-800">${item.duration}</div>
+                        <div class="text-xs text-gray-500">min</div>
+                    </div>
+                `;
+            }
+            
+            // Add calories and distance if available
+            metricsHTML += `
+                <div class="text-center">
+                    <div class="font-semibold text-gray-800">${item.calories || 0}</div>
+                    <div class="text-xs text-gray-500">cal</div>
+                </div>
+                ${item.distance ? `
+                    <div class="text-center">
+                        <div class="font-semibold text-gray-800">${item.distance}</div>
+                        <div class="text-xs text-gray-500">km</div>
+                    </div>
+                ` : ''}
+            `;
+            
+            const deleteFunction = isWorkout ? 'deleteWorkout' : 'deleteActivity';
+            
+            activityItem.innerHTML = `
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                        <i class="fas ${iconClass} text-primary"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-800 capitalize">${displayName}</h3>
+                        <p class="text-sm text-gray-500">${formattedDate}${isWorkout ? ' • Workout' : ''}</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-6">
+                    ${metricsHTML}
+                    <button class="text-red-500 hover:text-red-700 transition-colors" onclick="${deleteFunction}(${item.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            
+            activitiesList.prepend(activityItem);
+        }
+
+        function addWorkoutToUI(workout) {
+            const workoutItem = document.createElement('div');
+            workoutItem.className = 'flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200 hover:shadow-md transition-shadow';
+            workoutItem.dataset.id = workout.id;
+            workoutItem.dataset.type = 'workout';
+            
+            const formattedDate = new Date(workout.date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+            
+            const workoutIcons = {
+                cardio: 'fa-heartbeat',
+                strength: 'fa-dumbbell',
+                flexibility: 'fa-leaf',
+                sports: 'fa-futbol'
+            };
+            
+            const iconClass = workoutIcons[workout.type] || 'fa-dumbbell';
+            
+            workoutItem.innerHTML = `
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="fas ${iconClass} text-blue-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-800">${workout.name}</h3>
+                        <p class="text-sm text-gray-500">${formattedDate} • ${workout.type}</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <div class="text-center">
+                        <div class="font-semibold text-gray-800">${workout.sets}</div>
+                        <div class="text-xs text-gray-500">sets</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="font-semibold text-gray-800">${workout.reps}</div>
+                        <div class="text-xs text-gray-500">reps</div>
+                    </div>
+                    ${workout.weight ? `
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-800">${workout.weight}kg</div>
+                            <div class="text-xs text-gray-500">weight</div>
+                        </div>
+                    ` : ''}
+                    <div class="text-center">
+                        <div class="font-semibold text-gray-800">${workout.calories || 0}</div>
+                        <div class="text-xs text-gray-500">cal</div>
+                    </div>
+                    <button class="text-red-500 hover:text-red-700 transition-colors" onclick="deleteWorkout(${workout.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            
+            activitiesList.prepend(workoutItem);
+            document.getElementById('noActivities').classList.add('hidden');
+        }
+
+        function deleteWorkout(id) {
+            const workouts = JSON.parse(localStorage.getItem('workouts') || '[]');
+            const updatedWorkouts = workouts.filter(w => w.id !== id);
+            localStorage.setItem('workouts', JSON.stringify(updatedWorkouts));
+            
+            updateStats();
+            loadActivities(); // Reload to update the combined list
+            showMessage('Workout deleted successfully!', 'success');
+        }
+
+        function loadWorkouts() {
+            const userId = localStorage.getItem('userId');
+            const workouts = JSON.parse(localStorage.getItem('workouts') || '[]');
+            const userWorkouts = workouts.filter(w => w.userId == userId);
+            
+            userWorkouts.reverse().forEach(workout => {
+                addWorkoutToUI(workout);
+            });
+        }
+        
+        async function deleteActivity(id) {
+            try {
+                const response = await fetch(`/api/activities/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    updateStats();
+                    loadActivities(); // Reload to update the combined list
+                    showMessage('Activity deleted successfully!', 'success');
+                } else {
+                    throw new Error('Failed to delete activity');
+                }
+            } catch (error) {
+                console.error('Error deleting activity:', error);
+                showMessage('Failed to delete activity. Please try again.', 'error');
+            }
+        }
+        
+        async function updateStats() {
+            try {
+                const userId = localStorage.getItem('userId');
+                
+                // Get activities from API
+                const activitiesResponse = await fetch(`/activities/user/${userId}`);
+                const userActivities = await activitiesResponse.json();
+                
+                // Get workouts from API
+                const workoutsResponse = await fetch(`/workouts/user/${userId}`);
+                const userWorkouts = await workoutsResponse.json();
+                
+                // Calculate stats
+                const totalActivities = userActivities.length;
+                const totalWorkouts = userWorkouts.length;
+                const totalCalories = 
+                    userActivities.reduce((sum, a) => sum + (a.calories || 0), 0) +
+                    userWorkouts.reduce((sum, w) => sum + (w.calories || 0), 0);
+                
+                // Calculate total sets from workouts
+                const totalSets = userWorkouts.reduce((sum, w) => sum + (w.sets || 0), 0);
+                
+                // Calculate weekly totals
+                const oneWeekAgo = new Date();
+                oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+                
+                const weeklyActivities = userActivities.filter(a => {
+                    const activityDate = new Date(a.date || a.createdAt);
+                    return activityDate >= oneWeekAgo;
+                }).length;
+                
+                const weeklyWorkouts = userWorkouts.filter(w => {
+                    const workoutDate = new Date(w.date);
+                    return workoutDate >= oneWeekAgo;
+                }).length;
+                
+                const weeklyTotal = weeklyActivities + weeklyWorkouts;
+                
+                // Update UI
+                document.getElementById('totalActivities').textContent = totalActivities + totalWorkouts;
+                document.getElementById('totalSets').textContent = totalSets;
+                document.getElementById('totalCalories').textContent = totalCalories;
+                document.getElementById('weeklyActivities').textContent = weeklyTotal;
+                
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+        
+        function showMessage(message, type) {
+            // Create a simple toast notification
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white z-50 ${
+                type === 'success' ? 'bg-green-500' : 'bg-red-500'
+            }`;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

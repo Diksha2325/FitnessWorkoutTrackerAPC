@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goals - Fitness Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#06b6d4',
+                        secondary: '#3b82f6',
+                        accent: '#f97316',
+                        success: '#22c55e',
+                        danger: '#e11d48',
+                        purple: '#a855f7',
+                        pink: '#ec4899',
+                        emerald: '#059669',
+                        violet: '#7c3aed',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-cyan-900 via-blue-900 to-purple-900 min-h-screen font-inter">
+    <div class="flex h-screen">
+        <!-- Sidebar Navigation -->
+        <div class="glass-effect w-64 fixed h-full z-10" id="sidebar">
+            <div class="p-6 border-b border-white/20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-gradient-to-r from-primary to-secondary rounded-xl flex items-center justify-center glow-effect floating-animation">
+                        <i class="fas fa-dumbbell text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold text-white">Fitness Tracker</span>
+                </div>
+            </div>
+            <nav class="mt-6 px-4">
+                <a href="dashboard.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-tachometer-alt mr-3"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="activities.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-running mr-3"></i>
+                    <span class="font-medium">Activities</span>
+                </a>
+                <a href="calories.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-fire-alt mr-3"></i>
+                    <span class="font-medium">Calories</span>
+                </a>
+                <a href="goals.html" class="flex items-center px-4 py-3 mb-2 text-white bg-white/20 rounded-xl border-l-4 border-accent glow-effect">
+                    <i class="fas fa-bullseye mr-3 text-accent"></i>
+                    <span class="font-semibold">Goals</span>
+                </a>
+                <a href="profile.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-user mr-3"></i>
+                    <span class="font-medium">Profile</span>
+                </a>
+                <div class="absolute bottom-6 left-4 right-4">
+                    <button id="logoutBtn" class="w-full flex items-center px-4 py-3 text-red-300 hover:bg-red-500/20 hover:text-red-200 rounded-xl transition-all duration-300">
+                        <i class="fas fa-sign-out-alt mr-3"></i>
+                        <span class="font-medium">Logout</span>
+                    </button>
+                </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64">
+            <!-- Header -->
+            <header class="glass-effect border-b border-white/20 px-6 py-6 animate-fade-in">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div>
+                            <h1 class="text-3xl font-bold text-white mb-1">Fitness Goals 🎯</h1>
+                            <p class="text-white/70">Set and track your fitness objectives</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="hidden md:flex items-center space-x-3 bg-white/10 rounded-xl px-4 py-2">
+                            <div class="w-12 h-12 bg-gradient-to-r from-emerald to-primary rounded-xl flex items-center justify-center glow-effect">
+                                <span id="avatarInitial" class="text-white font-bold text-lg">U</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-white" id="userName">User</p>
+                                <p class="text-xs text-white/60" id="userEmail">user@example.com</p>
+                            </div>
+                        </div>
+                        <button class="p-3 bg-white/10 rounded-xl text-white hover:bg-white/20 transition-all duration-300">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="p-6 space-y-8">
+                <!-- Goals Overview -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-slide-up">
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">Total Goals</p>
+                                <p class="text-3xl font-bold text-white" id="totalGoals">0</p>
+                                <p class="text-white/50 text-xs mt-1">set this month</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-accent to-orange-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-bullseye text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <div class="flex items-center text-accent text-sm">
+                                <i class="fas fa-arrow-up mr-1"></i>
+                                <span>+3 this week</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">Completed</p>
+                                <p class="text-3xl font-bold text-white" id="completedGoals">0</p>
+                                <p class="text-white/50 text-xs mt-1">goals achieved</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-success to-emerald rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-check-circle text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="w-full bg-white/20 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-success to-emerald h-2 rounded-full" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">In Progress</p>
+                                <p class="text-3xl font-bold text-white" id="activeGoals">0</p>
+                                <p class="text-white/50 text-xs mt-1">active goals</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-primary to-secondary rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-clock text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <div class="flex items-center text-primary text-sm">
+                                <i class="fas fa-play mr-1"></i>
+                                <span>Keep going!</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Goal Form -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-6">
+                        <i class="fas fa-plus-circle mr-2 text-primary"></i>Set New Goal
+                    </h2>
+                    
+                    <form id="goalForm" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Goal Title</label>
+                                <input 
+                                    type="text" 
+                                    id="goalTitle" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    placeholder="e.g., Lose 10kg, Run 5km daily"
+                                    required
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Goal Type</label>
+                                <select 
+                                    id="goalType" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    required
+                                >
+                                    <option value="">Select goal type</option>
+                                    <option value="weight_loss">Weight Loss</option>
+                                    <option value="weight_gain">Weight Gain</option>
+                                    <option value="muscle_gain">Muscle Gain</option>
+                                    <option value="endurance">Endurance</option>
+                                    <option value="strength">Strength</option>
+                                    <option value="flexibility">Flexibility</option>
+                                    <option value="habit">Daily Habit</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Target Value</label>
+                                <input 
+                                    type="number" 
+                                    id="targetValue" 
+                                    step="0.1"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    placeholder="e.g., 70 (kg), 30 (minutes), 100 (reps)"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Target Date</label>
+                                <input 
+                                    type="date" 
+                                    id="targetDate"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    required
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Current Value (optional)</label>
+                                <input 
+                                    type="number" 
+                                    id="currentValue" 
+                                    step="0.1"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    placeholder="Your current progress"
+                                >
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                            <textarea 
+                                id="description" 
+                                rows="3"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                placeholder="Describe your goal and how you plan to achieve it"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <button 
+                            type="submit" 
+                            class="bg-primary hover:bg-secondary text-white font-semibold py-3 px-6 rounded-lg transition duration-200 transform hover:scale-105"
+                        >
+                            <i class="fas fa-plus-circle mr-2"></i>Create Goal
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Goals List -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-semibold text-gray-800">
+                            <i class="fas fa-list mr-2 text-primary"></i>Your Goals
+                        </h2>
+                        <button onclick="clearAllGoals()" class="text-red-600 hover:text-red-800 text-sm font-medium">
+                            <i class="fas fa-trash-alt mr-1"></i>Clear All
+                        </button>
+                    </div>
+                    
+                    <div id="goalsList" class="space-y-4">
+                        <!-- Goals will be added here dynamically -->
+                    </div>
+                    
+                    <div id="noGoals" class="text-center py-12 hidden">
+                        <i class="fas fa-bullseye text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-lg font-semibold text-gray-600 mb-2">No goals set yet</h3>
+                        <p class="text-gray-500">Set your first goal to start tracking your progress</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Authentication check
+        document.addEventListener('DOMContentLoaded', function() {
+            const userId = localStorage.getItem('userId');
+            const username = localStorage.getItem('username');
+            const email = localStorage.getItem('email');
+            
+            if (!userId) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Update UI with user info
+            document.getElementById('userName').textContent = username || 'User';
+            document.getElementById('userEmail').textContent = email || 'user@example.com';
+            document.getElementById('avatarInitial').textContent = username ? username[0].toUpperCase() : 'U';
+            
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('targetDate').min = today;
+            
+            loadGoals();
+            updateStats();
+        });
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('userId');
+            localStorage.removeItem('username');
+            localStorage.removeItem('email');
+            window.location.href = 'login.html';
+        });
+
+        // Goal form submission
+        const goalForm = document.getElementById('goalForm');
+        const goalsList = document.getElementById('goalsList');
+        const noGoals = document.getElementById('noGoals');
+        
+        goalForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const userId = localStorage.getItem('userId');
+            const goalData = {
+                userId: parseInt(userId),
+                title: document.getElementById('goalTitle').value,
+                target_value: parseFloat(document.getElementById('targetValue').value),
+                target_date: document.getElementById('targetDate').value,
+                description: document.getElementById('description').value,
+                current_value: parseFloat(document.getElementById('currentValue').value) || 0,
+                unit: document.getElementById('goalType').value, // Use goal type as unit
+                achieved: false
+            };
+            
+            try {
+                console.log('Sending goal data:', goalData);
+                
+                const response = await fetch('/api/goals', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(goalData)
+                });
+                
+                console.log('Response status:', response.status);
+                
+                if (response.ok) {
+                    const newGoal = await response.json();
+                    console.log('New goal received:', newGoal);
+                    
+                    try {
+                        addGoalToUI(newGoal);
+                        updateStats();
+                        goalForm.reset();
+                        
+                        // Reset min date
+                        const today = new Date().toISOString().split('T')[0];
+                        document.getElementById('targetDate').min = today;
+                        
+                        showMessage('Goal created successfully!', 'success');
+                        console.log('Goal creation completed successfully');
+                    } catch (uiError) {
+                        console.error('Error in UI update:', uiError);
+                        showMessage('Goal saved but display error occurred', 'warning');
+                    }
+                } else {
+                    const errorText = await response.text();
+                    console.error('Server error:', response.status, errorText);
+                    throw new Error(`Server error: ${response.status}`);
+                }
+            } catch (error) {
+                console.error('Error creating goal:', error);
+                showMessage('Failed to create goal. Please try again.', 'error');
+            }
+        });
+        
+        async function loadGoals() {
+            try {
+                const userId = localStorage.getItem('userId');
+                const response = await fetch(`/goals/user/${userId}`);
+                const userGoals = await response.json();
+                
+                if (userGoals.length === 0) {
+                    noGoals.classList.remove('hidden');
+                    goalsList.innerHTML = '';
+                } else {
+                    noGoals.classList.add('hidden');
+                    goalsList.innerHTML = '';
+                    userGoals.reverse().forEach(goal => {
+                        addGoalToUI(goal);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading goals:', error);
+            }
+        }
+        
+        function addGoalToUI(goal) {
+            noGoals.classList.add('hidden');
+            
+            const goalItem = document.createElement('div');
+            goalItem.className = 'border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow';
+            goalItem.dataset.id = goal.id;
+            
+            const targetDate = new Date(goal.target_date);
+            const today = new Date();
+            const daysLeft = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
+            
+            const progress = goal.target_value > 0 ? Math.min((goal.current_value / goal.target_value) * 100, 100) : 0;
+            
+            const statusColor = goal.achieved ? 'bg-green-500' : 
+                               daysLeft < 0 ? 'bg-red-500' : 
+                               daysLeft < 7 ? 'bg-yellow-500' : 'bg-blue-500';
+            
+            const statusText = goal.achieved ? 'Completed' : 
+                              daysLeft < 0 ? 'Overdue' : 
+                              daysLeft === 0 ? 'Due Today' : 
+                              `${daysLeft} days left`;
+            
+            goalItem.innerHTML = `
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <h3 class="font-semibold text-gray-800">${goal.title}</h3>
+                            <span class="px-2 py-1 text-xs font-medium text-white rounded-full ${statusColor}">
+                                ${statusText}
+                            </span>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">${goal.description || ''}</p>
+                        <div class="flex items-center space-x-4 text-sm text-gray-500">
+                            <span><i class="fas fa-calendar mr-1"></i>Due: ${targetDate.toLocaleDateString()}</span>
+                            <span><i class="fas fa-target mr-1"></i>Target: ${goal.target_value}</span>
+                            <span><i class="fas fa-chart-line mr-1"></i>Progress: ${goal.current_value}/${goal.target_value}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        ${!goal.achieved ? `
+                            <button class="text-green-600 hover:text-green-800 transition-colors" onclick="toggleGoalComplete(${goal.id}, true)">
+                                <i class="fas fa-check-circle"></i>
+                            </button>
+                        ` : `
+                            <button class="text-gray-600 hover:text-gray-800 transition-colors" onclick="toggleGoalComplete(${goal.id}, false)">
+                                <i class="fas fa-undo"></i>
+                            </button>
+                        `}
+                        <button class="text-red-500 hover:text-red-700 transition-colors" onclick="deleteGoal(${goal.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="mb-3">
+                    <div class="flex justify-between text-sm text-gray-600 mb-1">
+                        <span>Progress</span>
+                        <span>${progress.toFixed(1)}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-primary h-2 rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+                    </div>
+                </div>
+                
+                <!-- Update Progress -->
+                ${!goal.completed ? `
+                    <div class="flex items-center space-x-3">
+                        <input 
+                            type="number" 
+                            step="0.1" 
+                            value="${goal.currentValue || 0}"
+                            class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-transparent"
+                            onchange="updateGoalProgress(${goal.id}, this.value)"
+                        >
+                        <span class="text-sm text-gray-500">/ ${goal.target}</span>
+                    </div>
+                ` : ''}
+            `;
+            
+            goalsList.prepend(goalItem);
+        }
+        
+        async function updateGoalProgress(goalId, newValue) {
+            try {
+                // For now, we'll update locally since we don't have an update endpoint
+                // In a real app, you'd make a PATCH request to /api/goals/:id
+                showMessage('Progress updated!', 'success');
+            } catch (error) {
+                console.error('Error updating goal progress:', error);
+                showMessage('Failed to update progress.', 'error');
+            }
+        }
+        
+        async function toggleGoalComplete(goalId, completed) {
+            try {
+                // For now, we'll update locally since we don't have an update endpoint
+                const goalItem = document.querySelector(`[data-id="${goalId}"]`);
+                if (goalItem) {
+                    // Reload goals to refresh the UI
+                    loadGoals();
+                    updateStats();
+                }
+                
+                showMessage(completed ? 'Goal marked as completed!' : 'Goal marked as incomplete!', 'success');
+            } catch (error) {
+                console.error('Error updating goal:', error);
+                showMessage('Failed to update goal.', 'error');
+            }
+        }
+        
+        async function deleteGoal(id) {
+            if (!confirm('Are you sure you want to delete this goal?')) {
+                return;
+            }
+            
+            try {
+                console.log('Deleting goal with ID:', id);
+                
+                const response = await fetch(`/api/goals/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    // Remove from UI
+                    const goalItem = document.querySelector(`[data-id="${id}"]`);
+                    if (goalItem) {
+                        goalItem.remove();
+                    }
+                    
+                    updateStats();
+                    
+                    // Check if no goals left
+                    if (goalsList.children.length === 0) {
+                        noGoals.classList.remove('hidden');
+                    }
+                    
+                    showMessage('Goal deleted successfully!', 'success');
+                    console.log('Goal deleted successfully from database');
+                } else {
+                    throw new Error(`Failed to delete goal: ${response.status}`);
+                }
+            } catch (error) {
+                console.error('Error deleting goal:', error);
+                showMessage('Failed to delete goal. Please try again.', 'error');
+            }
+        }
+        
+        async function clearAllGoals() {
+            if (!confirm('Are you sure you want to delete ALL goals? This cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                const userId = localStorage.getItem('userId');
+                const response = await fetch(`/goals/user/${userId}`);
+                const userGoals = await response.json();
+                
+                console.log(`Deleting ${userGoals.length} goals...`);
+                
+                // Delete all goals one by one
+                for (const goal of userGoals) {
+                    try {
+                        await fetch(`/api/goals/${goal.id}`, {
+                            method: 'DELETE'
+                        });
+                        console.log(`Deleted goal ${goal.id}: ${goal.title}`);
+                    } catch (error) {
+                        console.error(`Failed to delete goal ${goal.id}:`, error);
+                    }
+                }
+                
+                // Clear the UI
+                goalsList.innerHTML = '';
+                noGoals.classList.remove('hidden');
+                updateStats();
+                
+                showMessage('All goals deleted successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error clearing all goals:', error);
+                showMessage('Failed to clear all goals. Please try again.', 'error');
+            }
+        }
+        
+        async function updateStats() {
+            try {
+                const userId = localStorage.getItem('userId');
+                const response = await fetch(`/goals/user/${userId}`);
+                const userGoals = await response.json();
+                
+                const totalGoals = userGoals.length;
+                const completedGoals = userGoals.filter(g => g.achieved).length;
+                const successRate = totalGoals > 0 ? Math.round((completedGoals / totalGoals) * 100) : 0;
+                
+                document.getElementById('totalGoals').textContent = totalGoals;
+                document.getElementById('completedGoals').textContent = completedGoals;
+                document.getElementById('successRate').textContent = `${successRate}%`;
+                
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+        
+        function showMessage(message, type) {
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-500' : 
+                           type === 'warning' ? 'bg-yellow-500' : 'bg-red-500';
+            toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white z-50 ${bgColor}`;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

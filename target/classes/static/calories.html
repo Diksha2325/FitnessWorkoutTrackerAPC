@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calories - Fitness Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#06b6d4',
+                        secondary: '#3b82f6',
+                        accent: '#f97316',
+                        success: '#22c55e',
+                        danger: '#e11d48',
+                        purple: '#a855f7',
+                        pink: '#ec4899',
+                        emerald: '#059669',
+                        violet: '#7c3aed',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'bounce-gentle': 'bounceGentle 2s infinite',
+                        'pulse-slow': 'pulse 3s infinite',
+                        'gradient': 'gradient 6s ease infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' }
+                        },
+                        gradient: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .floating-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-cyan-900 via-blue-900 to-purple-900 min-h-screen font-inter">
+    <div class="flex h-screen">
+        <!-- Sidebar Navigation -->
+        <div class="glass-effect w-64 fixed h-full z-10 animate-slide-up" id="sidebar">
+            <div class="p-6 border-b border-white/20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-gradient-to-r from-primary to-secondary rounded-xl flex items-center justify-center glow-effect floating-animation">
+                        <i class="fas fa-dumbbell text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold text-white">Fitness Tracker</span>
+                </div>
+            </div>
+            <nav class="mt-6 px-4">
+                <a href="dashboard.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-tachometer-alt mr-3"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="activities.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-running mr-3"></i>
+                    <span class="font-medium">Activities</span>
+                </a>
+                <a href="calories.html" class="flex items-center px-4 py-3 mb-2 text-white bg-white/20 rounded-xl border-l-4 border-danger glow-effect">
+                    <i class="fas fa-fire-alt mr-3 text-danger"></i>
+                    <span class="font-semibold">Calories</span>
+                </a>
+                <a href="goals.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-bullseye mr-3"></i>
+                    <span class="font-medium">Goals</span>
+                </a>
+                <a href="profile.html" class="flex items-center px-4 py-3 mb-2 text-white/80 hover:bg-white/10 hover:text-white rounded-xl transition-all duration-300 card-hover">
+                    <i class="fas fa-user mr-3"></i>
+                    <span class="font-medium">Profile</span>
+                </a>
+                <div class="absolute bottom-6 left-4 right-4">
+                    <button id="logoutBtn" class="w-full flex items-center px-4 py-3 text-red-300 hover:bg-red-500/20 hover:text-red-200 rounded-xl transition-all duration-300">
+                        <i class="fas fa-sign-out-alt mr-3"></i>
+                        <span class="font-medium">Logout</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64">
+            <!-- Header -->
+            <header class="glass-effect border-b border-white/20 px-6 py-6 animate-fade-in">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div>
+                            <h1 class="text-3xl font-bold text-white mb-1">Calories Tracker 🔥</h1>
+                            <p class="text-white/70">Monitor your daily calorie intake and burn</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="hidden md:flex items-center space-x-3 bg-white/10 rounded-xl px-4 py-2">
+                            <div class="w-12 h-12 bg-gradient-to-r from-emerald to-primary rounded-xl flex items-center justify-center glow-effect">
+                                <span id="avatarInitial" class="text-white font-bold text-lg">U</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-white" id="userName">User</p>
+                                <p class="text-xs text-white/60" id="userEmail">user@example.com</p>
+                            </div>
+                        </div>
+                        <button class="p-3 bg-white/10 rounded-xl text-white hover:bg-white/20 transition-all duration-300">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="p-6 space-y-8">
+                <!-- Calorie Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-slide-up">
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">Calories Burned</p>
+                                <p class="text-3xl font-bold text-white" id="caloriesBurned">0</p>
+                                <p class="text-white/50 text-xs mt-1">from activities</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-danger to-pink rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-fire text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <div class="flex items-center text-danger text-sm">
+                                <i class="fas fa-flame mr-1"></i>
+                                <span>Hot streak!</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">Calories Consumed</p>
+                                <p class="text-3xl font-bold text-white" id="caloriesConsumed">0</p>
+                                <p class="text-white/50 text-xs mt-1">from food</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-success to-emerald rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-utensils text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <div class="flex items-center text-success text-sm">
+                                <i class="fas fa-arrow-up mr-1"></i>
+                                <span>+5% today</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card rounded-2xl p-6 card-hover group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm font-medium mb-1">Net Calories</p>
+                                <p class="text-3xl font-bold text-white" id="netCalories">0</p>
+                                <p class="text-white/50 text-xs mt-1">consumed - burned</p>
+                            </div>
+                            <div class="w-14 h-14 bg-gradient-to-r from-primary to-secondary rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i class="fas fa-balance-scale text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="w-full bg-white/20 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-primary to-secondary h-2 rounded-full" style="width: 45%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Food Calorie Logging Section -->
+                <div class="stat-card rounded-2xl p-8 mb-8 animate-fade-in">
+                    <h2 class="text-2xl font-bold text-white mb-6">
+                        <i class="fas fa-utensils mr-3 text-success"></i>Log Food Intake
+                    </h2>
+                    
+                    <form id="foodForm" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-white/80 mb-3">Food Name</label>
+                                <input 
+                                    type="text" 
+                                    id="foodName" 
+                                    class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:ring-2 focus:ring-primary focus:border-primary transition duration-200 backdrop-blur-sm"
+                                    placeholder="e.g., Apple, Rice, Chicken"
+                                    required
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-white/80 mb-3">Calories</label>
+                                <input 
+                                    type="number" 
+                                    id="foodCalories" 
+                                    min="1"
+                                    class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:ring-2 focus:ring-primary focus:border-primary transition duration-200 backdrop-blur-sm"
+                                    placeholder="Calories consumed"
+                                    required
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-white/80 mb-3">Meal Type</label>
+                                <select 
+                                    id="mealType" 
+                                    class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:ring-2 focus:ring-primary focus:border-primary transition duration-200 backdrop-blur-sm"
+                                >
+                                    <option value="breakfast" class="text-gray-900">Breakfast</option>
+                                    <option value="lunch" class="text-gray-900">Lunch</option>
+                                    <option value="dinner" class="text-gray-900">Dinner</option>
+                                    <option value="snack" class="text-gray-900">Snack</option>
+                                    <option value="other" class="text-gray-900">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
+                                <input 
+                                    type="number" 
+                                    id="foodQuantity" 
+                                    min="0.1"
+                                    step="0.1"
+                                    value="1"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    placeholder="1"
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Unit</label>
+                                <select 
+                                    id="foodUnit" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                >
+                                    <option value="serving">Serving</option>
+                                    <option value="cup">Cup</option>
+                                    <option value="piece">Piece</option>
+                                    <option value="gram">Gram</option>
+                                    <option value="ml">ML</option>
+                                    <option value="slice">Slice</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                                <input 
+                                    type="date" 
+                                    id="foodDate"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <button 
+                            type="submit" 
+                            class="bg-primary hover:bg-secondary text-white font-semibold py-3 px-6 rounded-lg transition duration-200 transform hover:scale-105"
+                        >
+                            <i class="fas fa-plus-circle mr-2"></i>Log Food
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Calorie Goal Section -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-6">
+                        <i class="fas fa-target mr-2 text-primary"></i>Daily Calorie Balance & Goals
+                    </h2>
+                    
+                    <!-- Goal Setting -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Daily Calorie Goal</label>
+                            <div class="flex space-x-2">
+                                <input 
+                                    type="number" 
+                                    id="calorieGoal" 
+                                    min="1000"
+                                    max="4000"
+                                    class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                                    placeholder="e.g., 2000"
+                                >
+                                <button 
+                                    onclick="setCalorieGoal()" 
+                                    class="bg-primary hover:bg-secondary text-white font-semibold py-3 px-6 rounded-lg transition duration-200"
+                                >
+                                    Set Goal
+                                </button>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Recommended: 1800-2500 calories/day</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Fitness Goal</label>
+                            <select 
+                                id="fitnessGoal" 
+                                onchange="updateGoalType()"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200"
+                            >
+                                <option value="maintain">Maintain Weight</option>
+                                <option value="lose">Lose Weight (-500 cal/day)</option>
+                                <option value="gain">Gain Weight (+500 cal/day)</option>
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1" id="goalDescription">Balance calories consumed and burned</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Calorie Balance Display -->
+                    <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                        <h3 class="text-md font-semibold text-gray-800 mb-3">Today's Balance</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-green-600" id="todayConsumed">0</div>
+                                <div class="text-sm text-gray-600">Consumed</div>
+                                <div class="text-xs text-gray-500">from food</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-red-600" id="todayBurned">0</div>
+                                <div class="text-sm text-gray-600">Burned</div>
+                                <div class="text-xs text-gray-500">from activities</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold" id="todayNet">0</div>
+                                <div class="text-sm text-gray-600">Net Balance</div>
+                                <div class="text-xs" id="balanceStatus">balanced</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Goal Progress -->
+                    <div class="flex items-center">
+                        <div class="w-full">
+                            <div class="flex justify-between text-sm font-medium text-gray-700 mb-2">
+                                <span>Calories Consumed Progress</span>
+                                <span id="goalProgress">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div id="progressBar" class="bg-primary h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs text-gray-500 mt-2">
+                                <span id="currentGoal">No goal set</span>
+                                <span id="goalRemaining">Set a goal to track progress</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weekly Chart -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-6">
+                        <i class="fas fa-chart-bar mr-2 text-primary"></i>Weekly Calories Burned
+                    </h2>
+                    
+                    <div class="grid grid-cols-7 gap-2">
+                        <div class="text-center" id="day0">
+                            <div class="text-xs text-gray-500 mb-2">Sun</div>
+                            <div class="bg-gray-100 rounded-lg h-32 flex flex-col justify-end p-2">
+                                <div class="bg-primary rounded h-0 transition-all duration-500" data-calories="0"></div>
+                                <div class="text-xs font-medium text-gray-700 mt-1">0</div>
+                            </div>
+                        </div>
+                        <div class="text-center" id="day1">
+                            <div class="text-xs text-gray-500 mb-2">Mon</div>
+                            <div class="bg-gray-100 rounded-lg h-32 flex flex-col justify-end p-2">
+                                <div class="bg-primary rounded h-0 transition-all duration-500" data-calories="0"></div>
+                                <div class="text-xs font-medium text-gray-700 mt-1">0</div>
+                            </div>
+                        </div>
+                        <div class="text-center" id="day2">
+                            <div class="text-xs text-gray-500 mb-2">Tue</div>
+                            <div class="bg-gray-100 rounded-lg h-32 flex flex-col justify-end p-2">
+                                <div class="bg-primary rounded h-0 transition-all duration-500" data-calories="0"></div>
+                                <div class="text-xs font-medium text-gray-700 mt-1">0</div>
+                            </div>
+                        </div>
+                        <div class="text-center" id="day3">
+                            <div class="text-xs text-gray-500 mb-2">Wed</div>
+                            <div class="bg-gray-100 rounded-lg h-32 flex flex-col justify-end p-2">
+                                <div class="bg-primary rounded h-0 transition-all duration-500" data-calories="0"></div>
+                                <div class="text-xs font-medium text-gray-700 mt-1">0</div>
+                            </div>
+                        </div>
+                        <div class="text-center" id="day4">
+                            <div class="text-xs text-gray-500 mb-2">Thu</div>
+                            <div class="bg-gray-100 rounded-lg h-32 flex flex-col justify-end p-2">
+                                <div class="bg-primary rounded h-0 transition-all duration-500" data-calories="0"></div>
+                                <div class="text-xs font-medium text-gray-700 mt-1">0</div>
+                            </div>
+                        </div>
+                        <div class="text-center" id="day5">
+                            <div class="text-xs text-gray-500 mb-2">Fri</div>
+                            <div class="bg-gray-100 rounded-lg h-32 flex flex-col justify-end p-2">
+                                <div class="bg-primary rounded h-0 transition-all duration-500" data-calories="0"></div>
+                                <div class="text-xs font-medium text-gray-700 mt-1">0</div>
+                            </div>
+                        </div>
+                        <div class="text-center" id="day6">
+                            <div class="text-xs text-gray-500 mb-2">Sat</div>
+                            <div class="bg-gray-100 rounded-lg h-32 flex flex-col justify-end p-2">
+                                <div class="bg-primary rounded h-0 transition-all duration-500" data-calories="0"></div>
+                                <div class="text-xs font-medium text-gray-700 mt-1">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Food Intake List -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-6">
+                        <i class="fas fa-list mr-2 text-primary"></i>Recent Food Intake
+                    </h2>
+                    
+                    <div id="foodIntakeList" class="space-y-4">
+                        <!-- Food intake will be populated here -->
+                    </div>
+                    
+                    <div id="noFoodData" class="text-center py-12 hidden">
+                        <i class="fas fa-utensils text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-lg font-semibold text-gray-600 mb-2">No food logged yet</h3>
+                        <p class="text-gray-500">Start logging your meals to track calories consumed</p>
+                    </div>
+                </div>
+
+                <!-- Activity Breakdown -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-6">
+                        <i class="fas fa-pie-chart mr-2 text-primary"></i>Calories by Activity Type
+                    </h2>
+                    
+                    <div id="activityBreakdown" class="space-y-4">
+                        <!-- Activity breakdown will be populated here -->
+                    </div>
+                    
+                    <div id="noCalorieData" class="text-center py-12 hidden">
+                        <i class="fas fa-fire text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-lg font-semibold text-gray-600 mb-2">No calorie data yet</h3>
+                        <p class="text-gray-500">Start logging activities to track your calories burned</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        function checkAuth() {
+            const userId = localStorage.getItem('userId');
+            const userName = localStorage.getItem('username') || localStorage.getItem('name');
+            const email = localStorage.getItem('email');
+            
+            if (!userId) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            if (userName) {
+                document.getElementById('userName').textContent = userName;
+                document.getElementById('avatarInitial').textContent = userName[0].toUpperCase();
+            }
+            
+            if (email) {
+                document.getElementById('userEmail').textContent = email;
+            }
+            
+            return true;
+        }
+        
+        // Logout function
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+        
+        // Set calorie goal
+        function setCalorieGoal() {
+            const goal = parseInt(document.getElementById('calorieGoal').value);
+            if (goal && goal >= 1000 && goal <= 4000) {
+                localStorage.setItem('calorieGoal', goal);
+                updateGoalProgress();
+                showMessage('Calorie goal set successfully!', 'success');
+            } else {
+                showMessage('Please enter a valid calorie goal (1000-4000)', 'error');
+            }
+        }
+        
+        // Update goal type
+        function updateGoalType() {
+            const goalType = document.getElementById('fitnessGoal').value;
+            const descriptions = {
+                'maintain': 'Balance calories consumed and burned',
+                'lose': 'Create a 500 calorie deficit daily (1 lb/week loss)',
+                'gain': 'Create a 500 calorie surplus daily (1 lb/week gain)'
+            };
+            
+            document.getElementById('goalDescription').textContent = descriptions[goalType];
+            localStorage.setItem('fitnessGoal', goalType);
+            updateGoalProgress();
+        }
+        
+        // Update goal progress
+        function updateGoalProgress() {
+            const goal = parseInt(localStorage.getItem('calorieGoal') || 0);
+            const fitnessGoal = localStorage.getItem('fitnessGoal') || 'maintain';
+            const consumed = parseInt(document.getElementById('caloriesConsumed').textContent || 0);
+            const burned = parseInt(document.getElementById('caloriesBurned').textContent || 0);
+            const net = consumed - burned;
+            
+            // Update the balance display with current values
+            document.getElementById('todayConsumed').textContent = consumed;
+            document.getElementById('todayBurned').textContent = burned;
+            
+            if (goal > 0) {
+                // Progress bar shows calories consumed vs daily goal
+                const progress = Math.min((consumed / goal) * 100, 100);
+                document.getElementById('goalProgress').textContent = Math.round(progress) + '%';
+                document.getElementById('progressBar').style.width = progress + '%';
+                
+                // Update progress bar color based on goal type and progress
+                const progressBar = document.getElementById('progressBar');
+                if (progress > 100) {
+                    progressBar.className = 'bg-red-500 h-3 rounded-full transition-all duration-300';
+                } else if (progress > 80) {
+                    progressBar.className = 'bg-yellow-500 h-3 rounded-full transition-all duration-300';
+                } else {
+                    progressBar.className = 'bg-primary h-3 rounded-full transition-all duration-300';
+                }
+                
+                document.getElementById('currentGoal').textContent = `Goal: ${goal} calories/day`;
+                
+                const remaining = goal - consumed;
+                if (remaining > 0) {
+                    document.getElementById('goalRemaining').textContent = `${remaining} calories remaining to eat`;
+                } else {
+                    document.getElementById('goalRemaining').textContent = `${Math.abs(remaining)} calories over daily goal`;
+                }
+                
+                // Update balance status
+                updateBalanceStatus(net, goal, fitnessGoal);
+            } else {
+                document.getElementById('goalProgress').textContent = '0%';
+                document.getElementById('progressBar').style.width = '0%';
+                document.getElementById('currentGoal').textContent = 'No goal set';
+                document.getElementById('goalRemaining').textContent = 'Set a goal to track progress';
+            }
+        }
+        
+        // Update balance status
+        function updateBalanceStatus(net, target, goalType) {
+            const netElement = document.getElementById('todayNet');
+            const statusElement = document.getElementById('balanceStatus');
+            
+            netElement.textContent = net > 0 ? `+${net}` : net;
+            
+            if (goalType === 'lose') {
+                if (net < 0) {
+                    netElement.className = 'text-2xl font-bold text-green-600';
+                    statusElement.textContent = 'deficit (good for weight loss)';
+                    statusElement.className = 'text-xs text-green-600';
+                } else {
+                    netElement.className = 'text-2xl font-bold text-red-600';
+                    statusElement.textContent = 'surplus (may hinder weight loss)';
+                    statusElement.className = 'text-xs text-red-600';
+                }
+            } else if (goalType === 'gain') {
+                if (net > 0) {
+                    netElement.className = 'text-2xl font-bold text-green-600';
+                    statusElement.textContent = 'surplus (good for weight gain)';
+                    statusElement.className = 'text-xs text-green-600';
+                } else {
+                    netElement.className = 'text-2xl font-bold text-red-600';
+                    statusElement.textContent = 'deficit (may hinder weight gain)';
+                    statusElement.className = 'text-xs text-red-600';
+                }
+            } else {
+                if (Math.abs(net) <= 100) {
+                    netElement.className = 'text-2xl font-bold text-green-600';
+                    statusElement.textContent = 'balanced (good for maintenance)';
+                    statusElement.className = 'text-xs text-green-600';
+                } else {
+                    netElement.className = 'text-2xl font-bold text-blue-600';
+                    statusElement.textContent = net > 0 ? 'slight surplus' : 'slight deficit';
+                    statusElement.className = 'text-xs text-blue-600';
+                }
+            }
+        }
+        
+        // Load calorie data
+        async function loadCalorieData() {
+            if (!checkAuth()) return;
+            
+            const userId = localStorage.getItem('userId');
+            console.log('Loading calorie data for user:', userId);
+            
+            try {
+                // Load activities and workouts
+                let activities = [];
+                let workouts = [];
+                let foodIntake = [];
+                
+                try {
+                    const activitiesResponse = await fetch(`/activities/user/${userId}`);
+                    if (activitiesResponse.ok) {
+                        activities = await activitiesResponse.json();
+                    }
+                } catch (error) {
+                    console.log('Activities API failed, using sample data');
+                    activities = [
+                        { type: 'Running', calories: 350, activityDate: new Date().toISOString() },
+                        { type: 'Cycling', calories: 400, activityDate: new Date(Date.now() - 86400000).toISOString() },
+                        { type: 'Swimming', calories: 200, activityDate: new Date(Date.now() - 172800000).toISOString() }
+                    ];
+                }
+                
+                try {
+                    const workoutsResponse = await fetch(`/workouts/user/${userId}`);
+                    if (workoutsResponse.ok) {
+                        workouts = await workoutsResponse.json();
+                    }
+                } catch (error) {
+                    console.log('Workouts API failed');
+                    workouts = [];
+                }
+                
+                try {
+                    const foodResponse = await fetch(`/food-intake/user/${userId}`);
+                    if (foodResponse.ok) {
+                        foodIntake = await foodResponse.json();
+                    }
+                } catch (error) {
+                    console.log('Food intake API failed');
+                    foodIntake = [];
+                }
+                
+                // Calculate calorie stats
+                calculateCalorieStats(activities, workouts, foodIntake);
+                updateWeeklyChart(activities, workouts);
+                updateActivityBreakdown(activities, workouts);
+                updateFoodIntakeList(foodIntake);
+                updateGoalProgress();
+                
+            } catch (error) {
+                console.error('Error loading calorie data:', error);
+            }
+        }
+        
+        // Calculate calorie statistics
+        function calculateCalorieStats(activities, workouts, foodIntake) {
+            const today = new Date();
+            const startOfWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
+            const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            
+            let caloriesBurned = 0;
+            let caloriesConsumed = 0;
+            let weekCalories = 0;
+            let monthCalories = 0;
+            
+            // Process activities (calories burned)
+            activities.forEach(activity => {
+                const activityDate = new Date(activity.activityDate || activity.date);
+                const calories = activity.calories || 0;
+                
+                if (activityDate.toDateString() === today.toDateString()) {
+                    caloriesBurned += calories;
+                }
+                if (activityDate >= startOfWeek) {
+                    weekCalories += calories;
+                }
+                if (activityDate >= startOfMonth) {
+                    monthCalories += calories;
+                }
+            });
+            
+            // Process workouts (calories burned)
+            workouts.forEach(workout => {
+                const workoutDate = new Date(workout.workout_date || workout.date);
+                const calories = workout.calories || 0;
+                
+                if (workoutDate.toDateString() === today.toDateString()) {
+                    caloriesBurned += calories;
+                }
+                if (workoutDate >= startOfWeek) {
+                    weekCalories += calories;
+                }
+                if (workoutDate >= startOfMonth) {
+                    monthCalories += calories;
+                }
+            });
+            
+            // Process food intake (calories consumed)
+            foodIntake.forEach(food => {
+                const intakeDate = new Date(food.intake_date);
+                const calories = food.calories || 0;
+                
+                if (intakeDate.toDateString() === today.toDateString()) {
+                    caloriesConsumed += calories;
+                }
+            });
+            
+            // Calculate net calories and average
+            const netCalories = caloriesConsumed - caloriesBurned;
+            const daysInMonth = today.getDate();
+            const avgCalories = daysInMonth > 0 ? Math.round(monthCalories / daysInMonth) : 0;
+            
+            // Update UI
+            document.getElementById('caloriesBurned').textContent = caloriesBurned;
+            document.getElementById('caloriesConsumed').textContent = caloriesConsumed;
+            document.getElementById('netCalories').textContent = netCalories;
+            document.getElementById('weekCalories').textContent = weekCalories;
+            document.getElementById('avgCalories').textContent = avgCalories;
+            
+            // Update balance display and progress
+            document.getElementById('todayConsumed').textContent = caloriesConsumed;
+            document.getElementById('todayBurned').textContent = caloriesBurned;
+            
+            // Update goal progress with new data
+            updateGoalProgress();
+        }
+        
+        // Update weekly chart
+        function updateWeeklyChart(activities, workouts) {
+            const today = new Date();
+            const weekData = Array(7).fill(0);
+            
+            // Calculate calories for each day of the week
+            [...activities, ...workouts].forEach(item => {
+                const itemDate = new Date(item.activityDate || item.date);
+                const daysDiff = Math.floor((today - itemDate) / (1000 * 60 * 60 * 24));
+                
+                if (daysDiff >= 0 && daysDiff < 7) {
+                    const dayIndex = (today.getDay() - daysDiff + 7) % 7;
+                    weekData[dayIndex] += item.calories || 0;
+                }
+            });
+            
+            // Find max value for scaling
+            const maxCalories = Math.max(...weekData, 100);
+            
+            // Update chart bars
+            weekData.forEach((calories, index) => {
+                const dayElement = document.getElementById(`day${index}`);
+                const bar = dayElement.querySelector('[data-calories]');
+                const label = dayElement.querySelector('.text-xs.font-medium');
+                
+                const height = (calories / maxCalories) * 100;
+                bar.style.height = height + '%';
+                bar.setAttribute('data-calories', calories);
+                label.textContent = calories;
+            });
+        }
+        
+        // Update activity breakdown
+        function updateActivityBreakdown(activities, workouts) {
+            const breakdown = {};
+            
+            // Process activities
+            activities.forEach(activity => {
+                const type = activity.type || 'Other';
+                breakdown[type] = (breakdown[type] || 0) + (activity.calories || 0);
+            });
+            
+            // Process workouts
+            workouts.forEach(workout => {
+                const type = workout.name || workout.type || 'Workout';
+                breakdown[type] = (breakdown[type] || 0) + (workout.calories || 0);
+            });
+            
+            const container = document.getElementById('activityBreakdown');
+            const noDataElement = document.getElementById('noCalorieData');
+            
+            if (Object.keys(breakdown).length === 0) {
+                container.innerHTML = '';
+                noDataElement.classList.remove('hidden');
+                return;
+            }
+            
+            noDataElement.classList.add('hidden');
+            
+            // Sort by calories (highest first)
+            const sortedActivities = Object.entries(breakdown)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 10); // Show top 10
+            
+            const totalCalories = Object.values(breakdown).reduce((sum, cal) => sum + cal, 0);
+            
+            container.innerHTML = sortedActivities.map(([type, calories]) => {
+                const percentage = totalCalories > 0 ? (calories / totalCalories * 100) : 0;
+                const activityIcons = {
+                    'Running': 'fa-running',
+                    'Cycling': 'fa-biking',
+                    'Swimming': 'fa-swimmer',
+                    'Yoga': 'fa-leaf',
+                    'Workout': 'fa-dumbbell'
+                };
+                const icon = activityIcons[type] || 'fa-heartbeat';
+                
+                return `
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                                <i class="fas ${icon} text-primary"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">${type}</p>
+                                <p class="text-sm text-gray-500">${percentage.toFixed(1)}% of total</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-gray-900">${calories}</p>
+                            <p class="text-sm text-gray-500">calories</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Update food intake list
+        function updateFoodIntakeList(foodIntake) {
+            const container = document.getElementById('foodIntakeList');
+            const noDataElement = document.getElementById('noFoodData');
+            
+            if (foodIntake.length === 0) {
+                container.innerHTML = '';
+                noDataElement.classList.remove('hidden');
+                return;
+            }
+            
+            noDataElement.classList.add('hidden');
+            
+            // Show recent food intake (last 10 items)
+            const recentFood = foodIntake.slice(0, 10);
+            
+            container.innerHTML = recentFood.map(food => {
+                const intakeDate = new Date(food.intake_date);
+                const formattedDate = intakeDate.toLocaleDateString();
+                const mealTypeColors = {
+                    'breakfast': 'bg-yellow-100 text-yellow-800',
+                    'lunch': 'bg-blue-100 text-blue-800',
+                    'dinner': 'bg-purple-100 text-purple-800',
+                    'snack': 'bg-green-100 text-green-800',
+                    'other': 'bg-gray-100 text-gray-800'
+                };
+                const mealColor = mealTypeColors[food.meal_type] || mealTypeColors['other'];
+                
+                return `
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-utensils text-green-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">${food.food_name}</p>
+                                <div class="flex items-center space-x-2 text-sm text-gray-500">
+                                    <span>${formattedDate}</span>
+                                    <span class="px-2 py-1 rounded-full text-xs ${mealColor}">${food.meal_type}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-gray-900">${food.calories}</p>
+                            <p class="text-sm text-gray-500">${food.quantity} ${food.unit}</p>
+                            <button onclick="deleteFoodIntake(${food.id})" class="text-red-500 hover:text-red-700 text-xs mt-1">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Delete food intake
+        async function deleteFoodIntake(id) {
+            if (!confirm('Are you sure you want to delete this food entry?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/food-intake/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    loadCalorieData();
+                    showMessage('Food entry deleted successfully!', 'success');
+                } else {
+                    throw new Error('Failed to delete food entry');
+                }
+            } catch (error) {
+                console.error('Error deleting food entry:', error);
+                showMessage('Failed to delete food entry. Please try again.', 'error');
+            }
+        }
+        
+        // Show message
+        function showMessage(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white z-50 ${
+                type === 'success' ? 'bg-green-500' : 'bg-red-500'
+            }`;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            if (checkAuth()) {
+                loadCalorieData();
+                
+                // Set today's date for food form
+                document.getElementById('foodDate').valueAsDate = new Date();
+                
+                // Load saved preferences
+                const savedGoal = localStorage.getItem('calorieGoal');
+                const savedFitnessGoal = localStorage.getItem('fitnessGoal');
+                
+                if (savedGoal) {
+                    document.getElementById('calorieGoal').value = savedGoal;
+                    document.getElementById('currentGoal').textContent = `Goal: ${savedGoal} calories/day`;
+                }
+                
+                if (savedFitnessGoal) {
+                    document.getElementById('fitnessGoal').value = savedFitnessGoal;
+                    updateGoalType();
+                }
+            }
+        });
+        
+        // Food form submission
+        document.getElementById('foodForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const userId = localStorage.getItem('userId');
+            const foodData = {
+                userId: parseInt(userId),
+                food_name: document.getElementById('foodName').value,
+                calories: parseInt(document.getElementById('foodCalories').value),
+                quantity: parseFloat(document.getElementById('foodQuantity').value),
+                unit: document.getElementById('foodUnit').value,
+                meal_type: document.getElementById('mealType').value,
+                date: document.getElementById('foodDate').value
+            };
+            
+            try {
+                const response = await fetch('/api/food-intake', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(foodData)
+                });
+                
+                if (response.ok) {
+                    const newFood = await response.json();
+                    
+                    // Reset form
+                    document.getElementById('foodForm').reset();
+                    document.getElementById('foodDate').valueAsDate = new Date();
+                    document.getElementById('foodQuantity').value = 1;
+                    
+                    // Reload data
+                    loadCalorieData();
+                    
+                    showMessage('Food logged successfully!', 'success');
+                } else {
+                    throw new Error('Failed to log food');
+                }
+            } catch (error) {
+                console.error('Error logging food:', error);
+                showMessage('Failed to log food. Please try again.', 'error');
+            }
+        });
+        
+        // Logout event
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            logout();
+        });
+    </script>
+</body>
+</html>
